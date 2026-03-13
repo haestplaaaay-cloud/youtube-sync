@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YouTube Sync</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1600px;
+            background: #2d2d2d;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        h2 {
+            margin-bottom: 20px;
+            color: #ff0000;
+            font-size: 28px;
+        }
+        
+        .room-info {
+            background: #3d3d3d;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .room-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .room-controls button {
+            background: #666;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 25px;
+            min-height: 600px;
+        }
+        
+        .video-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 0;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        #player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        .video-controls {
+            background: #3d3d3d;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .search-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        input, button {
+            padding: 15px 20px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+        
+        input {
+            flex: 1;
+            background: #4d4d4d;
+            color: white;
+            border: 1px solid #666;
+        }
+        
+        button {
+            background: #2196F3;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .search-results {
+            max-height: 250px;
+            overflow-y: auto;
+            background: #2d2d2d;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+        
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+        }
+        
+        .search-result-item:hover {
+            background: #3d3d3d;
+        }
+        
+        .search-result-thumb {
+            width: 100px;
+            height: 56px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        
+        .search-result-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .search-result-channel {
+            font-size: 13px;
+            color: #aaa;
+        }
+        
+        .status {
+            margin-top: 10px;
+            color: #4caf50;
+            font-size: 14px;
+        }
+        
+        .chat-section {
+            flex: 1;
+            background: #3d3d3d;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            min-width: 300px;
+            max-width: 400px;
+            height: 600px;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            background: #4d4d4d;
+            border-radius: 15px 15px 0 0;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 15px;
+        }
+        
+        .my-message {
+            background: #ff0000;
+            align-self: flex-end;
+        }
+        
+        .other-message {
+            background: #4d4d4d;
+            align-self: flex-start;
+        }
+        
+        .message-info {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 4px;
+        }
+        
+        .message-text {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        
+        .chat-input-area {
+            padding: 20px;
+            background: #4d4d4d;
+            border-radius: 0 0 15px 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input-area input {
+            flex: 1;
+            background: #3d3d3d;
+            padding: 12px 15px;
+        }
+        
+        .chat-input-area button {
+            min-width: 70px;
+            background: #ff0000;
+            padding: 12px 20px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+            }
+            
+            .container {
+                max-width: 100%;
+                border-radius: 0;
+                padding: 8px;
+                height: 100vh;
+                height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            
+            h2 {
+                font-size: 18px;
+                margin-bottom: 4px;
+            }
+            
+            .room-info {
+                padding: 4px 8px;
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+            
+            .room-controls {
+                margin-bottom: 6px;
+                gap: 4px;
+            }
+            
+            .room-controls button {
+                padding: 3px 5px;
+                font-size: 10px;
+            }
+            
+            .main-content {
+                flex: 1;
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            .video-controls {
+                padding: 5px;
+            }
+            
+            .search-group {
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .search-group input,
+            .search-group button {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+            
+            .chat-section {
+                flex: 1;
+                min-width: 100%;
+                max-width: 100%;
+            }
+            
+            .chat-header {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+            
+            .chat-messages {
+                padding: 5px;
+                gap: 3px;
+            }
+            
+            .message {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+            
+            .chat-input-area {
+                padding: 4px;
+                gap: 3px;
+            }
+            
+            .chat-input-area input {
+                padding: 6px 8px;
+                font-size: 12px;
+                height: 32px;
+            }
+            
+            .chat-input-area button {
+                padding: 6px 10px;
+                min-width: 45px;
+                font-size: 14px;
+                height: 32px;
+            }
+        }
+    </style>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h2>🎬 YouTube Sync</h2>
+        
+        <div class="room-info">
+            <span>📍 <span id="roomDisplay">загрузка...</span></span>
+            <span>👤 <span id="userDisplay">загрузка...</span></span>
+        </div>
+        
+        <div class="room-controls">
+            <button onclick="changeRoom()">🔄 Комната</button>
+            <button onclick="changeName()">👤 Имя</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="video-section">
+                <div class="video-container">
+                    <div id="player"></div>
+                </div>
+                
+                <div class="video-controls">
+                    <div class="search-group">
+                        <input type="text" id="searchInput" placeholder="🔍 Поиск видео..." onkeypress="if(event.key==='Enter') searchVideos()" autofocus>
+                        <button onclick="searchVideos()">Найти</button>
+                    </div>
+                    
+                    <div id="searchResults" class="search-results"></div>
+                    <div id="videoStatus" class="status">⏳ Загрузка плеера...</div>
+                </div>
+            </div>
+            
+            <div class="chat-section">
+                <div class="chat-header">
+                    💬 Чат
+                </div>
+                
+                <div class="chat-messages" id="chatMessages"></div>
+                
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const YOUTUBE_API_KEY = 'AIzaSyBar-tDzYMgd4qdxtluw0NLzL8pKtYkWiw';
+        
+        let player;
+        let playerReady = false;
+        let lastVideoId = localStorage.getItem('lastVideoId') || 'dQw4w9WgXcQ';
+        
+        let roomId = null;
+        let userName = null;
+
+        while (!roomId) {
+            roomId = prompt('Введите название комнаты:');
+            if (!roomId) {
+                alert('Название комнаты обязательно!');
+            }
+        }
+
+        while (!userName) {
+            userName = prompt('Введите ваше имя:');
+            if (!userName) {
+                alert('Имя обязательно!');
+            }
+        }
+        
+        document.getElementById('roomDisplay').textContent = roomId;
+        document.getElementById('userDisplay').textContent = userName;
+        
+        // ========== УМНОЕ ПЕРЕПОДКЛЮЧЕНИЕ ==========
+        let socket;
+        let reconnectAttempts = 0;
+        let maxReconnectDelay = 30000; // Максимум 30 секунд
+        
+        function connectWithRetry() {
+            socket = io({
+                transports: ['websocket', 'polling'],
+                reconnection: false, // Отключаем автоматическое переподключение
+                timeout: 20000
+            });
+            
+            socket.on('connect', () => {
+                console.log('✅ Подключено к серверу');
+                reconnectAttempts = 0;
+                document.getElementById('videoStatus').textContent = '✅ Видео готово';
+                
+                socket.emit('join', roomId);
+                socket.emit('user-joined', { roomId, userName });
+                
+                if (player && playerReady) {
+                    try {
+                        let videoData = player.getVideoData();
+                        let currentTime = player.getCurrentTime();
+                        let state = player.getPlayerState();
+                        
+                        socket.emit('play', {
+                            roomId: roomId,
+                            videoId: videoData.video_id,
+                            time: currentTime,
+                            state: state
+                        });
+                    } catch (e) {}
+                }
+            });
+            
+            socket.on('disconnect', (reason) => {
+                console.log('⚠️ Потеря связи:', reason);
+                document.getElementById('videoStatus').textContent = '⏳ Потеря связи...';
+                
+                // Пытаемся переподключиться
+                reconnectAttempts++;
+                let delay = Math.min(1000 * reconnectAttempts, maxReconnectDelay);
+                
+                setTimeout(() => {
+                    console.log(`🔄 Попытка переподключения ${reconnectAttempts}...`);
+                    connectWithRetry();
+                }, delay);
+            });
+            
+            socket.on('connect_error', (error) => {
+                console.log('❌ Ошибка подключения:', error);
+                
+                reconnectAttempts++;
+                let delay = Math.min(1000 * reconnectAttempts, maxReconnectDelay);
+                
+                setTimeout(() => {
+                    console.log(`🔄 Повторная попытка ${reconnectAttempts}...`);
+                    connectWithRetry();
+                }, delay);
+            });
+            
+            // ========== ОБРАБОТЧИКИ ==========
+            socket.on('sync', (data) => {
+                if (!player || !playerReady) return;
+                
+                try {
+                    let currentVideoId = player.getVideoData().video_id;
+                    if (data.videoId && currentVideoId !== data.videoId) {
+                        player.loadVideoById(data.videoId);
+                        localStorage.setItem('lastVideoId', data.videoId);
+                        setTimeout(() => {
+                            player.seekTo(data.time);
+                            if (data.state == YT.PlayerState.PLAYING) player.playVideo();
+                        }, 1000);
+                        return;
+                    }
+                    
+                    if (Math.abs(player.getCurrentTime() - data.time) > 0.5) {
+                        player.seekTo(data.time);
+                    }
+                    
+                    let currentState = player.getPlayerState();
+                    if (data.state == YT.PlayerState.PLAYING && currentState != YT.PlayerState.PLAYING) {
+                        player.playVideo();
+                    } else if (data.state == YT.PlayerState.PAUSED && currentState == YT.PlayerState.PLAYING) {
+                        player.pauseVideo();
+                    }
+                } catch (e) {}
+            });
+            
+            socket.on('time', (data) => {
+                if (!player || !playerReady) return;
+                try {
+                    if (Math.abs(player.getCurrentTime() - data.time) > 1.5) {
+                        player.seekTo(data.time);
+                    }
+                } catch (e) {}
+            });
+            
+            socket.on('chat-message', (data) => {
+                let messagesDiv = document.getElementById('chatMessages');
+                let messageDiv = document.createElement('div');
+                messageDiv.className = 'message ' + (data.userName === userName ? 'my-message' : 'other-message');
+                
+                let infoDiv = document.createElement('div');
+                infoDiv.className = 'message-info';
+                infoDiv.textContent = data.userName + ' • ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+                
+                let textDiv = document.createElement('div');
+                textDiv.className = 'message-text';
+                textDiv.textContent = data.text;
+                
+                messageDiv.appendChild(infoDiv);
+                messageDiv.appendChild(textDiv);
+                messagesDiv.appendChild(messageDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+            
+            socket.on('user-joined', (data) => {
+                let messagesDiv = document.getElementById('chatMessages');
+                let messageDiv = document.createElement('div');
+                messageDiv.className = 'message other-message';
+                messageDiv.style.background = '#333';
+                messageDiv.style.fontStyle = 'italic';
+                
+                let textDiv = document.createElement('div');
+                textDiv.className = 'message-text';
+                textDiv.textContent = `👤 ${data.userName} вошел`;
+                
+                messageDiv.appendChild(textDiv);
+                messagesDiv.appendChild(messageDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+        }
+        
+        // Запускаем первое подключение
+        connectWithRetry();
+        
+        function changeRoom() {
+            let newRoom = prompt('Введите новую комнату:', roomId);
+            if (newRoom && newRoom !== roomId) {
+                roomId = newRoom;
+                document.getElementById('roomDisplay').textContent = roomId;
+                socket.emit('join', roomId);
+                socket.emit('user-joined', { roomId, userName });
+            }
+        }
+        
+        function changeName() {
+            let newName = prompt('Введите новое имя:', userName);
+            if (newName && newName !== userName) {
+                userName = newName;
+                document.getElementById('userDisplay').textContent = userName;
+                socket.emit('user-joined', { roomId, userName });
+            }
+        }
+        
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: lastVideoId,
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 1,
+                    'rel': 0,
+                    'autoplay': 0,
+                    'enablejsapi': 1,
+                    'modestbranding': 1
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange,
+                    'onReady': onPlayerReady,
+                    'onError': onPlayerError
+                }
+            });
+        }
+        
+        function onPlayerReady(event) {
+            playerReady = true;
+            document.getElementById('videoStatus').textContent = '✅ Готово';
+            socket.emit('player-ready', { roomId: roomId });
+            
+            setInterval(() => {
+                if (player && player.getCurrentTime && playerReady) {
+                    socket.emit('time', { 
+                        roomId: roomId, 
+                        time: player.getCurrentTime() 
+                    });
+                }
+            }, 1000);
+        }
+        
+        function onPlayerError(event) {
+            document.getElementById('videoStatus').textContent = '❌ Ошибка';
+        }
+        
+        function onPlayerStateChange(event) {
+            if (!playerReady) return;
+            
+            let stateText = ['???', '▶️', '⏸️', '⏹️', '⏳'][event.data] || '';
+            if (stateText) document.getElementById('videoStatus').textContent = stateText;
+            
+            try {
+                socket.emit('play', {
+                    roomId: roomId,
+                    videoId: player.getVideoData().video_id,
+                    time: player.getCurrentTime(),
+                    state: event.data
+                });
+            } catch (e) {}
+        }
+        
+        async function searchVideos() {
+            let query = document.getElementById('searchInput').value.trim();
+            if (!query) return alert('Введите название');
+            
+            document.getElementById('searchResults').innerHTML = '<div class="loading">🔍 Поиск...</div>';
+            
+            try {
+                let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&maxResults=15&type=video&key=${YOUTUBE_API_KEY}`;
+                let response = await fetch(url);
+                let data = await response.json();
+                
+                if (!data.items?.length) {
+                    document.getElementById('searchResults').innerHTML = '<div class="loading">😕 Ничего нет</div>';
+                    return;
+                }
+                
+                let html = '';
+                data.items.forEach(item => {
+                    html += `
+                        <div class="search-result-item" onclick="selectVideo('${item.id.videoId}', '${item.snippet.title.replace(/'/g, "\\'")}')">
+                            <img src="${item.snippet.thumbnails.default.url}" class="search-result-thumb">
+                            <div class="search-result-info">
+                                <div class="search-result-title">${item.snippet.title}</div>
+                                <div class="search-result-channel">${item.snippet.channelTitle}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('searchResults').innerHTML = html;
+            } catch (e) {
+                document.getElementById('searchResults').innerHTML = '<div class="loading">❌ Ошибка</div>';
+            }
+        }
+        
+        function selectVideo(videoId, title) {
+            if (player && playerReady) {
+                player.loadVideoById(videoId);
+                document.getElementById('searchResults').innerHTML = '';
+                document.getElementById('searchInput').value = '';
+                localStorage.setItem('lastVideoId', videoId);
+            }
+        }
+        
+        function sendMessage() {
+            let input = document.getElementById('chatInput');
+            let text = input.value.trim();
+            if (text) {
+                socket.emit('chat-message', { roomId, userName, text });
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
